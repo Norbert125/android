@@ -25,6 +25,8 @@ android {
         }
     }
     compileOptions {
+        // java.time (LocalDateTime, LocalDate) a minSdk 24-en is: a hiányzó osztályokat az app hozza magával
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -34,6 +36,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -47,6 +50,9 @@ dependencies {
     // Lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.compose) // viewModel() Compose-ban
     implementation(libs.androidx.lifecycle.runtime.compose) // collectAsStateWithLifecycle()
+    implementation(libs.androidx.lifecycle.livedata.ktx) // LiveData a ViewModel-ekben
+    // Lista (Home: mai ütemezések)
+    implementation(libs.androidx.recyclerview)
     // Hálózat
     implementation(libs.kotlinx.serialization.json) // @Serializable, Json, JsonObject
     implementation(libs.retrofit)

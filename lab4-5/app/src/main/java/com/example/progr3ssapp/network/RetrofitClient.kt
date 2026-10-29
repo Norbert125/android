@@ -1,5 +1,7 @@
 package com.example.progr3ssapp.network
 
+import android.content.Context
+import com.example.progr3ssapp.utils.SessionManager
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -38,5 +40,30 @@ object RetrofitClient {
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(AuthApi::class.java)
+    }
+
+    @Volatile
+    private var apiService: ApiService? = null
+
+    /** A bejelentkezést igénylő végpontok; a Context a tokent tároló SessionManager-hez kell. */
+    fun getInstance(context: Context): ApiService =
+        apiService ?: synchronized(this) {
+            apiService ?: createApiService(SessionManager.getInstance(context)).also { apiService = it }
+        }
+
+    private fun createApiService(sessionManager: SessionManager): ApiService {
+        // Ugyanaz a kliens (közös kapcsolatkészlet), plusz a tokent hozzáadó interceptor.
+        // Hosszabb olvasási idő: egy ismétlődő ütemezés akár 90 alkalmat is létrehoz egyszerre.
+        val client = okHttpClient.newBuilder()
+            .addInterceptor(AuthInterceptor(sessionManager))
+            .readTimeout(20, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
     }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Home képernyő toolbar menüje (a HomeFragment MenuProvider-e kezeli) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_create_schedule"
+        android:icon="@drawable/ic_calendar"
+        android:title="@string/title_create_schedule"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_logout"
+        android:title="@string/btn_logout"
+        app:showAsAction="never" />
+</menu>

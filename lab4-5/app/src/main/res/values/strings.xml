@@ -5,6 +5,8 @@
     <string name="title_register">Regisztráció</string>
     <string name="title_home">Főoldal</string>
     <string name="title_profile">Profil</string>
+    <string name="title_add_habit">Új szokás</string>
+    <string name="title_create_schedule">Új ütemezés</string>
 
     <!-- Bejelentkezés -->
     <string name="login_heading">Bejelentkezés</string>
@@ -21,10 +23,39 @@
     <string name="btn_register">Regisztráció</string>
     <string name="link_login">Van már fiókod? Jelentkezz be!</string>
 
-    <!-- Főoldal -->
-    <string name="home_welcome">Üdv a főoldalon!</string>
-    <string name="btn_view_profile">Profil megtekintése</string>
+    <!-- Főoldal: a mai ütemezések -->
     <string name="btn_logout">Kijelentkezés</string>
+    <string name="home_empty">Mára nincs ütemezett szokásod.\nVegyél fel egyet a + gombbal!</string>
+    <string name="unknown_habit">Ismeretlen szokás</string>
+    <string name="schedule_time_unknown">Nincs időpont</string>
+    <string name="schedule_time_range">%1$s – %2$s</string>
+    <string name="schedule_time_category">%1$s · %2$s</string>
+
+    <!-- Új szokás -->
+    <string name="hint_habit_name">Név</string>
+    <string name="hint_habit_description">Leírás (nem kötelező)</string>
+    <string name="hint_habit_category">Kategória</string>
+    <string name="hint_habit_goal">Cél</string>
+    <string name="btn_save_habit">Mentés és ütemezés</string>
+    <string name="habit_created">Szokás elmentve, most ütemezd be!</string>
+
+    <!-- Új ütemezés -->
+    <string name="hint_schedule_habit">Szokás</string>
+    <string name="hint_repeat">Ismétlődés</string>
+    <string name="repeat_once">Egyszeri</string>
+    <string name="repeat_daily">Naponta</string>
+    <string name="repeat_weekdays">Hétköznapokon</string>
+    <string name="repeat_weekends">Hétvégén</string>
+    <string name="hint_schedule_date">Dátum</string>
+    <string name="hint_schedule_time">Kezdés</string>
+    <string name="hint_duration">Időtartam (perc)</string>
+    <string name="hint_repeat_days">Hány napra előre (a mai naptól)</string>
+    <string name="hint_notes">Megjegyzés (nem kötelező)</string>
+    <string name="default_duration_minutes" translatable="false">30</string>
+    <string name="default_repeat_days" translatable="false">30</string>
+    <string name="btn_save_schedule">Ütemezés</string>
+    <string name="schedule_created">Ütemezés létrehozva</string>
+    <string name="no_habits_yet">Még nincs szokásod, előbb vegyél fel egyet!</string>
 
     <!-- Profil -->
     <string name="profile_heading">Profil</string>

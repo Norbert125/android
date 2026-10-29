@@ -42,8 +42,11 @@
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home">
         <action
-            android:id="@+id/action_homeFragment_to_profileFragment"
-            app:destination="@id/profileFragment" />
+            android:id="@+id/action_homeFragment_to_addHabitFragment"
+            app:destination="@id/addHabitFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_createScheduleFragment"
+            app:destination="@id/createScheduleFragment" />
         <!-- Kijelentkezés: az egész gráfot (minden belépett képernyőt) leveszi a back stackről,
              így a Vissza gomb nem visz vissza a belépett részbe -->
         <action
@@ -52,6 +55,38 @@
             app:launchSingleTop="true"
             app:popUpTo="@id/nav_graph"
             app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/addHabitFragment"
+        android:name="com.example.progr3ssapp.ui.habit.AddHabitFragment"
+        android:label="@string/title_add_habit"
+        tools:layout="@layout/fragment_add_habit">
+        <!-- Mentés után egyből az új szokás ütemezése jön; az AddHabit lekerül a stackről,
+             így onnan a Vissza a Home-ra visz -->
+        <action
+            android:id="@+id/action_addHabitFragment_to_createScheduleFragment"
+            app:destination="@id/createScheduleFragment"
+            app:popUpTo="@id/addHabitFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/createScheduleFragment"
+        android:name="com.example.progr3ssapp.ui.schedule.CreateScheduleFragment"
+        android:label="@string/title_create_schedule"
+        tools:layout="@layout/fragment_create_schedule">
+        <!-- Az előre kiválasztott szokás (-1: a felhasználó választ) -->
+        <argument
+            android:name="habitId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+        <!-- Mentés után vissza a már meglévő Home-ra (az frissíti a listát) -->
+        <action
+            android:id="@+id/action_createScheduleFragment_to_homeFragment"
+            app:destination="@id/homeFragment"
+            app:launchSingleTop="true"
+            app:popUpTo="@id/homeFragment" />
     </fragment>
 
     <fragment
