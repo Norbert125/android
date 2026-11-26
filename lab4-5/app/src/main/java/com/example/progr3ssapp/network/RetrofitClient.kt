@@ -16,7 +16,7 @@ object RetrofitClient {
     // Fizikai telefon: a számítógép LAN IP-je (a telefon és a gép ugyanazon a Wi-Fi-n legyen).
     // Emulátoron "http://10.0.2.2:8080/" kell (az a gép localhost-jának álneve).
     // Perjellel kell végződnie, a Retrofit ehhez fűzi hozzá a @POST("...") útvonalat.
-    private const val BASE_URL = "http://10.0.54.71:8080/"
+    private const val BASE_URL = "http://10.0.57.41:8080/"
 
     val json = Json {
         ignoreUnknownKeys = true // a backend új mezői ne okozzanak hibát

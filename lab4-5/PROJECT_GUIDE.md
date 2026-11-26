@@ -178,3 +178,34 @@ Strings live in `app/src/main/res/values/strings.xml` and the `strings_*.xml` fi
   no-emulator rule.
 - `.claude/settings.json` denies `emulator`, `avdmanager`, `adb`, `installDebug`, `installRelease`, `connectedAndroidTest`,
   `connectedDebugAndroidTest` and `connectedCheck`, and enables the `ponytail@ponytail` plugin.
+
+## 5. Running the app on a real phone (Honor 90 5G)
+
+Never use the emulator (it crashes the dev laptop); test on the phone instead.
+
+1. **Turn on developer mode:** Settings → About phone → tap **Build number** 7 times → enter your PIN.
+2. **Turn on USB debugging:** Settings → System & updates → **Developer options** → enable **USB debugging**
+   (if the path differs on your MagicOS version, search "Developer options" in Settings). Optional: also enable
+   **"Allow ADB debugging in charge only mode"** so it works in any USB mode.
+3. **Connect:** plug the phone into the laptop with a USB-C *data* cable. On the phone pick **File transfer** mode,
+   then accept **"Allow USB debugging?"** (tick "Always allow from this computer").
+4. **Check Android Studio sees it:** the device dropdown in the top toolbar shows the Honor phone. If it says
+   "unauthorized", unplug, replug and accept the prompt again. If it says "no permissions" on Linux, add yourself to
+   the `plugdev` group and log out/in.
+5. **Point the app at your laptop:** phone and laptop on the **same Wi-Fi**. Get the laptop IP with `hostname -I`
+   (first address) and put it in `BASE_URL` in `app/src/main/java/com/example/progr3ssapp/network/RetrofitClient.kt`,
+   e.g. `"http://10.0.57.41:8080/"` (keep the trailing slash). The IP changes between networks, so check it before
+   every demo. If a firewall is on, allow port 8080.
+6. **Start the backend:** `docker start progress---habit-tracker-db-1 progress---habit-tracker-redis-1 progress---habit-tracker-backend-1`.
+   Quick check from the phone's browser: `http://<laptop-ip>:8080/api` should open Swagger.
+7. **Install and run:** select the **app** run configuration and the phone, press **Run ▶**. Android Studio builds the
+   debug APK, installs it and opens it. If the phone asks to confirm the install, tap **Install**.
+   (Alternative without Studio: `./gradlew assembleDebug`, then `adb install -r app/build/outputs/apk/debug/app-debug.apk`.)
+8. **Test:** log in with the demo account above and walk through the flow. Watch **Logcat** in Android Studio
+   (filter `package:com.example.progr3ssapp`); OkHttp logs every request and response there. If the app drops back to
+   Login right after the splash, or shows network errors, the phone cannot reach the backend: recheck steps 5–6.
+
+**Wireless instead of a cable (optional):** Developer options → enable **Wireless debugging**, then in Android Studio
+open the device dropdown → **Pair Devices Using Wi-Fi** and scan the QR code with the phone (same Wi-Fi network).
+
+**Remove the app:** long-press its icon → Uninstall, or `adb uninstall com.example.progr3ssapp`.
