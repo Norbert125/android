@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_schedule_hint_start">Kezdés</string>
+    <string name="edit_schedule_hint_end">Befejezés</string>
+    <string name="edit_schedule_hint_duration">Időtartam (perc)</string>
+    <string name="edit_schedule_label_status">Státusz</string>
+    <string name="edit_schedule_hint_partner">Partner hozzáadása</string>
+    <string name="edit_schedule_hint_notes">Jegyzet</string>
+    <string name="edit_schedule_btn_save">Mentés</string>
+    <string name="edit_schedule_saved">Ütemezés mentve</string>
+    <string name="edit_schedule_picker_start">Kezdés</string>
+    <string name="edit_schedule_picker_end">Befejezés</string>
+    <string name="edit_schedule_partner_fallback">Ismeretlen felhasználó</string>
+</resources>

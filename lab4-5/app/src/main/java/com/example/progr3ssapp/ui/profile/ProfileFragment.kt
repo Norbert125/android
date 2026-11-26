@@ -1,18 +1,48 @@
 package com.example.progr3ssapp.ui.profile
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.example.progr3ssapp.R
 import com.example.progr3ssapp.databinding.FragmentProfileBinding
+import com.example.progr3ssapp.databinding.ItemProfileHabitBinding
+import com.example.progr3ssapp.repository.HabitRepository
+import com.example.progr3ssapp.repository.ProfileRepository
+import com.example.progr3ssapp.repository.ScheduleRepository
 import com.example.progr3ssapp.ui.navigateSafely
-import kotlinx.coroutines.launch
+import com.example.progr3ssapp.utils.SessionManager
+import com.example.progr3ssapp.utils.bindAvatar
+import com.example.progr3ssapp.utils.makeCircular
+import com.example.progr3ssapp.utils.categoryIconRes
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+/** A ProfileViewModel-nek paraméterek kellenek, ezért saját factory hozza létre. */
+class ProfileViewModelFactory(
+    private val context: Context
+) : ViewModelProvider.Factory {
+
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ProfileViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return ProfileViewModel(
+                ProfileRepository(context),
+                HabitRepository(context),
+                ScheduleRepository(context),
+                SessionManager.getInstance(context)
+            ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}
 
 class ProfileFragment : Fragment() {
 
@@ -21,7 +51,10 @@ class ProfileFragment : Fragment() {
     // Csak onCreateView és onDestroyView között érvényes
     private val binding get() = _binding!!
 
-    private val viewModel: ProfileViewModel by viewModels()
+    // Application context: a ViewModel túléli az Activity-t, nem tarthat rá hivatkozást
+    private val viewModel: ProfileViewModel by viewModels {
+        ProfileViewModelFactory(requireContext().applicationContext)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -33,26 +66,74 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setupUi()
+        setupObservers()
+        // Minden megjelenéskor friss adat (pl. a szerkesztő képernyőről visszatérve)
+        viewModel.load()
+    }
 
-        // Belépéskor frissít, így mindig az aktuálisan bejelentkezett felhasználót mutatja
-        viewModel.refresh()
+    private fun setupUi() {
+        binding.ivAvatar.makeCircular()
 
+        binding.btnEditProfile.setOnClickListener {
+            navigateSafely(R.id.action_profileFragment_to_editProfileFragment)
+        }
+        binding.btnAddHabit.setOnClickListener {
+            navigateSafely(R.id.action_profileFragment_to_addHabitFragment)
+        }
         binding.btnBackHome.setOnClickListener {
             navigateSafely(R.id.action_profileFragment_to_homeFragment)
         }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect(::render)
-            }
+        binding.btnLogout.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.profile_logout_title)
+                .setMessage(R.string.profile_logout_message)
+                .setNegativeButton(R.string.profile_cancel, null)
+                .setPositiveButton(R.string.profile_logout_title) { _, _ -> viewModel.logout() }
+                .show()
         }
     }
 
-    private fun render(state: ProfileUiState) {
-        binding.tvUserName.text =
-            getString(R.string.profile_name, state.username ?: getString(R.string.profile_guest))
-        binding.tvUserEmail.text = getString(R.string.profile_email, state.email ?: "-")
-        binding.tvUserId.text = getString(R.string.profile_id, state.userId)
+    private fun setupObservers() {
+        viewModel.header.observe(viewLifecycleOwner) { header ->
+            binding.tvUsername.text = header.username ?: getString(R.string.profile_guest)
+            binding.tvEmail.text = header.email.orEmpty()
+            binding.ivAvatar.bindAvatar(header.avatarBase64, viewLifecycleOwner.lifecycleScope)
+        }
+
+        viewModel.habits.observe(viewLifecycleOwner) { habits ->
+            binding.llHabits.removeAllViews()
+            habits.forEach { item ->
+                val row = ItemProfileHabitBinding.inflate(layoutInflater, binding.llHabits, false)
+                row.ivHabitIcon.setImageResource(categoryIconRes(item.habit.category))
+                row.tvHabitName.text = item.habit.name
+                row.pbHabit.progress = item.percent
+                row.tvHabitPercent.text = getString(R.string.profile_habit_percent, item.percent)
+                binding.llHabits.addView(row.root)
+            }
+            binding.tvNoHabits.isVisible = habits.isEmpty() && viewModel.isLoading.value != true
+        }
+
+        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            // Csak az első betöltéskor pörög; frissítéskor a régi lista látszik addig
+            binding.progressHabits.isVisible = isLoading && binding.llHabits.childCount == 0
+            binding.tvNoHabits.isVisible = !isLoading && binding.llHabits.childCount == 0
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) { message ->
+            if (message != null) {
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                viewModel.clearError()
+            }
+        }
+
+        viewModel.loggedOut.observe(viewLifecycleOwner) { loggedOut ->
+            if (loggedOut) {
+                // Előbb töröljük az eseményt, hogy forgatáskor ne navigáljon újra
+                viewModel.onLoggedOutHandled()
+                navigateSafely(R.id.action_profileFragment_to_loginFragment)
+            }
+        }
     }
 
     override fun onDestroyView() {

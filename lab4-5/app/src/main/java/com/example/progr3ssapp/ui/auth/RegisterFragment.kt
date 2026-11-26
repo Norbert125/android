@@ -40,8 +40,21 @@ class RegisterFragment : Fragment() {
 
         binding.etUsername.doAfterTextChanged { viewModel.onUsernameChange(it?.toString().orEmpty()) }
         binding.etEmail.doAfterTextChanged { viewModel.onEmailChange(it?.toString().orEmpty()) }
-        binding.etPassword.doAfterTextChanged { viewModel.onPasswordChange(it?.toString().orEmpty()) }
-        binding.btnRegister.setOnClickListener { viewModel.register() }
+        binding.etPassword.doAfterTextChanged {
+            viewModel.onPasswordChange(it?.toString().orEmpty())
+            clearPasswordErrors()
+        }
+        // A megerősítést csak a kattintáskor vetjük össze, ezért a ViewModel-be nem kell vinni
+        binding.etPasswordConfirm.doAfterTextChanged { clearPasswordErrors() }
+        binding.btnRegister.setOnClickListener {
+            if (binding.etPassword.text?.toString() != binding.etPasswordConfirm.text?.toString()) {
+                val message = getString(R.string.auth_error_password_mismatch)
+                binding.tilPassword.error = message
+                binding.tilPasswordConfirm.error = message
+            } else {
+                viewModel.register()
+            }
+        }
 
         // Vissza a Login-ra. A navigateUp() az utolsó képernyőt sosem veszi le a stackről,
         // így dupla koppintásnál sem marad üres a NavHost (a popBackStack() ezt megtenné).
@@ -56,10 +69,16 @@ class RegisterFragment : Fragment() {
         }
     }
 
+    private fun clearPasswordErrors() {
+        binding.tilPassword.error = null
+        binding.tilPasswordConfirm.error = null
+    }
+
     private fun render(state: RegisterUiState) {
         binding.tilUsername.isEnabled = !state.isLoading
         binding.tilEmail.isEnabled = !state.isLoading
         binding.tilPassword.isEnabled = !state.isLoading
+        binding.tilPasswordConfirm.isEnabled = !state.isLoading
         binding.btnRegister.isEnabled = !state.isLoading
         binding.btnRegister.text = if (state.isLoading) null else getString(R.string.btn_register)
         binding.progressRegister.isVisible = state.isLoading

@@ -23,4 +23,8 @@ class HabitRepository(context: Context) {
     suspend fun createHabit(request: CreateHabitRequest): HabitResponse {
         return api.createHabit(request)
     }
+
+    suspend fun getHabitsByUser(userId: Long): List<HabitResponse> {
+        return api.getHabitsByUser(userId)
+    }
 }

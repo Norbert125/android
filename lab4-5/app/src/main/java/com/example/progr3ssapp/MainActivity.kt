@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navOptions
@@ -25,8 +26,11 @@ import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.progr3ssapp.databinding.ActivityMainBinding
+import com.example.progr3ssapp.network.AuthRepository
 import com.example.progr3ssapp.utils.SessionManager
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -58,16 +62,10 @@ class MainActivity : AppCompatActivity() {
             requestLocalNetworkPermissionIfNeeded()
         }
 
-        // 2. A splash látható marad, amíg a kezdeti betöltés tart.
+        // 2. A splash látható marad, amíg a kezdeti betöltés (tokenfrissítés) tart.
         //    Csak valódi indításkor várunk: forgatás utáni újraépítéskor nincs splash,
-        //    ott a feltétel csak 1,5 másodpercre befagyasztaná a képernyőt.
+        //    ott a gráfot azonnal, szinkron módon állítjuk be.
         var isLoading = savedInstanceState == null
-        if (isLoading) {
-            lifecycleScope.launch {
-                delay(1500L) // ide jön majd a valódi inicializálás (token, adatbázis stb.)
-                isLoading = false
-            }
-        }
         splashScreen.setKeepOnScreenCondition { isLoading }
 
         // 3. Egyedi fade-out animáció kilépéskor
@@ -94,13 +92,30 @@ class MainActivity : AppCompatActivity() {
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navController = navHostFragment.navController
 
-        // Automatikus belépés: ha van mentett token, a Login kimarad és a Home-on indulunk.
-        // Forgatás után a setGraph() a NavController elmentett back stackjét állítja vissza.
-        val navGraph = navController.navInflater.inflate(R.navigation.nav_graph)
-        navGraph.setStartDestination(
-            if (SessionManager.getInstance(this).isLoggedIn) R.id.homeFragment else R.id.loginFragment
-        )
-        navController.setGraph(navGraph, null)
+        if (savedInstanceState == null) {
+            // Valódi indítás: a tokent frissítjük, és csak az eredmény után választunk kezdőképernyőt.
+            // Minden ág (hiba, időtúllépés is) setGraph-ot és isLoading = false-t hív,
+            // így a splash nem akadhat el. Kivétel a megszakítás (Activity megsemmisül,
+            // pl. forgatás): ilyenkor a CancellationException továbbdobódik, és az új
+            // Activity a szinkron ágon állítja be a gráfot.
+            lifecycleScope.launch {
+                val startDestination = try {
+                    resolveStartDestination()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    R.id.loginFragment
+                }
+                // Háttérbe tett appnál a navigáció elveszne (mentett állapot), ezért megvárjuk a STARTED állapotot
+                lifecycle.withStarted { setNavGraph(startDestination) }
+                isLoading = false
+            }
+        } else {
+            // Forgatás után a setGraph() a NavController elmentett back stackjét állítja vissza.
+            setNavGraph(
+                if (SessionManager.getInstance(this).isLoggedIn) R.id.homeFragment else R.id.loginFragment
+            )
+        }
 
         // Felső szintű képernyők: ezeken nincs "vissza" nyíl a toolbaron.
         // A Login is ide tartozik, különben értelmetlen vissza nyíl jelenne meg rajta.
@@ -112,6 +127,37 @@ class MainActivity : AppCompatActivity() {
         setupBottomNav()
     }
 
+    /** Ha van érvényes refresh token, a Home-on indulunk, különben a Login-on. */
+    private suspend fun resolveStartDestination(): Int {
+        val session = SessionManager.getInstance(this)
+        val refreshToken = session.refreshToken
+        if (refreshToken.isNullOrEmpty()) {
+            session.clear()
+            return R.id.loginFragment
+        }
+        val tokens = AuthRepository().refresh(refreshToken).getOrNull()
+        val newAccess = tokens?.accessToken
+        val newRefresh = tokens?.refreshToken
+        if (!newAccess.isNullOrBlank() && !newRefresh.isNullOrBlank()) {
+            // A szerver minden frissítésnél új párost ad, a réginek vége, ezért mindig mentjük
+            // (megszakított coroutine esetén is, különben a forgatás után elveszne az új pár)
+            session.saveSession(newAccess, newRefresh, session.userId, session.email, session.username)
+            currentCoroutineContext().ensureActive()
+            return R.id.homeFragment
+        }
+        // A refresh() a megszakítást (CancellationException) is Result.failure-be csomagolja,
+        // ezért itt külön ellenőrizzük: megszakításkor nem szabad kijelentkeztetni
+        currentCoroutineContext().ensureActive()
+        session.clear()
+        return R.id.loginFragment
+    }
+
+    private fun setNavGraph(startDestination: Int) {
+        val navGraph = navController.navInflater.inflate(R.navigation.nav_graph)
+        navGraph.setStartDestination(startDestination)
+        navController.setGraph(navGraph, null)
+    }
+
     private fun setupBottomNav() {
         // Összeköti a menüt a NavControllerrel (a kijelölt fül követi az aktuális képernyőt)
         binding.bottomNav.setupWithNavController(navController)
@@ -121,9 +167,10 @@ class MainActivity : AppCompatActivity() {
         // Ezért a homeFragment-ig ürítünk (ugyanaz a recept, mint a Compose-os MainGraph-nál).
         binding.bottomNav.setOnItemSelectedListener { item ->
             navController.navigate(item.itemId, null, navOptions {
-                popUpTo(R.id.homeFragment) { saveState = true } // megjegyzi a fülek állapotát
+                // Nem mentjük/állítjuk vissza a fülek állapotát, mert kijelentkezés után
+                // az előző felhasználó képernyői maradnának meg
+                popUpTo(R.id.homeFragment)
                 launchSingleTop = true // nem rak egymásra két ugyanolyan fület
-                restoreState = true // visszaállítja a fül állapotát, ha visszatérünk rá
             })
             true
         }

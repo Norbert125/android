@@ -6,17 +6,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.progr3ssapp.R
 import com.example.progr3ssapp.databinding.FragmentAddHabitBinding
+import com.example.progr3ssapp.network.models.HabitCategory
 import com.example.progr3ssapp.repository.HabitRepository
 import com.example.progr3ssapp.ui.navigateSafely
 import com.example.progr3ssapp.ui.schedule.CreateScheduleFragment
+import com.example.progr3ssapp.utils.categoryIconRes
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipDrawable
 
 class AddHabitViewModelFactory(
     private val context: Context
@@ -67,19 +73,42 @@ class AddHabitFragment : Fragment() {
 
     private fun setupObservers() {
         viewModel.categories.observe(viewLifecycleOwner) { categories ->
-            // A setSimpleItems() nem szűrő adaptert ad, így forgatás után is minden elem látszik
-            binding.actvCategory.setSimpleItems(categories.map { it.name }.toTypedArray())
-            binding.actvCategory.setOnItemClickListener { _, _, position, _ ->
-                viewModel.onCategorySelected(categories[position])
+            // Forgatás után a nézet újra felépül, ezért a chipeket és a kijelölést is újra létrehozzuk
+            binding.cgCategories.setOnCheckedStateChangeListener(null)
+            binding.cgCategories.removeAllViews()
+            categories.forEach { category ->
+                val chip = Chip(requireContext()).apply {
+                    // A Chip alapstílusa nem kijelölhető szűrő chip, ezért a stílust itt adjuk meg
+                    setChipDrawable(
+                        ChipDrawable.createFromAttributes(
+                            requireContext(), null, 0,
+                            com.google.android.material.R.style.Widget_Material3_Chip_Filter
+                        )
+                    )
+                    id = View.generateViewId()
+                    tag = category
+                    text = category.name
+                    // Az ikonok saját színűek, a tint elrontaná őket
+                    chipIcon = ContextCompat.getDrawable(requireContext(), categoryIconRes(category))
+                    chipIconTint = null
+                    isChipIconVisible = true
+                    isChecked = category.id == viewModel.selectedCategory?.id
+                }
+                binding.cgCategories.addView(chip)
             }
-            viewModel.selectedCategory?.let { binding.actvCategory.setText(it.name, false) }
+            binding.cgCategories.setOnCheckedStateChangeListener { group, checkedIds ->
+                val chip = checkedIds.firstOrNull()?.let { group.findViewById<Chip>(it) }
+                (chip?.tag as? HabitCategory)?.let(viewModel::onCategorySelected)
+            }
         }
 
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
             // Töltés közben minden le van tiltva, így nem lehet kétszer elküldeni
             binding.tilName.isEnabled = !isLoading
             binding.tilDescription.isEnabled = !isLoading
-            binding.tilCategory.isEnabled = !isLoading
+            for (i in 0 until binding.cgCategories.childCount) {
+                binding.cgCategories.getChildAt(i).isEnabled = !isLoading
+            }
             binding.tilGoal.isEnabled = !isLoading
             binding.btnSaveHabit.isEnabled = !isLoading
             binding.btnSaveHabit.text = if (isLoading) null else getString(R.string.btn_save_habit)
@@ -97,10 +126,18 @@ class AddHabitFragment : Fragment() {
             if (habit != null) {
                 viewModel.onHabitCreatedHandled()
                 Toast.makeText(requireContext(), R.string.habit_created, Toast.LENGTH_SHORT).show()
-                navigateSafely(
-                    R.id.action_addHabitFragment_to_createScheduleFragment,
-                    bundleOf(CreateScheduleFragment.ARG_HABIT_ID to habit.id)
-                )
+                val navController = findNavController()
+                val previous = navController.previousBackStackEntry
+                if (previous?.destination?.id == R.id.createScheduleFragment) {
+                    // Az ütemezés képernyőről jöttünk: oda vissza, az új szokás kijelölésével
+                    previous.savedStateHandle[NEW_HABIT_ID_KEY] = habit.id
+                    navController.popBackStack()
+                } else {
+                    navigateSafely(
+                        R.id.action_addHabitFragment_to_createScheduleFragment,
+                        bundleOf(CreateScheduleFragment.ARG_HABIT_ID to habit.id)
+                    )
+                }
             }
         }
     }
@@ -108,5 +145,10 @@ class AddHabitFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        /** A Create Schedule képernyő savedStateHandle-jébe írt kulcs: az újonnan létrehozott szokás azonosítója. */
+        const val NEW_HABIT_ID_KEY = "newHabitId"
     }
 }

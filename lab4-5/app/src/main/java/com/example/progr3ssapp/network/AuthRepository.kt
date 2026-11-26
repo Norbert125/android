@@ -3,6 +3,7 @@ package com.example.progr3ssapp.network
 import com.example.progr3ssapp.network.models.ApiError
 import com.example.progr3ssapp.network.models.LoginRequest
 import com.example.progr3ssapp.network.models.LoginResponse
+import com.example.progr3ssapp.network.models.TokensDto
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -47,7 +48,16 @@ class AuthRepository(
         response.requireBody("Sikertelen regisztráció")
     }
 
-    private fun Response<LoginResponse>.requireBody(fallbackMessage: String): LoginResponse {
+    suspend fun refresh(refreshToken: String): Result<TokensDto> = runCatching {
+        val response = api.refresh("Bearer $refreshToken")
+        val tokens = response.requireBody("Sikertelen tokenfrissítés")
+        if (tokens.accessToken.isNullOrBlank() || tokens.refreshToken.isNullOrBlank()) {
+            error("Hiányzó token a szerver válaszában")
+        }
+        tokens
+    }
+
+    private fun <T> Response<T>.requireBody(fallbackMessage: String): T {
         if (isSuccessful) {
             return body() ?: error("Üres válasz a szervertől")
         }

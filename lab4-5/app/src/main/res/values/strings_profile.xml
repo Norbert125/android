@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_avatar_description">Profilkép</string>
+    <string name="profile_edit_button">Profil szerkesztése</string>
+    <string name="profile_my_habits">Szokásaim</string>
+    <string name="profile_no_habits">Még nincs szokásod</string>
+    <string name="profile_habit_percent">%1$d%%</string>
+    <string name="profile_add_habit">+ Új szokás</string>
+    <string name="profile_logout">Kijelentkezés</string>
+    <string name="profile_logout_title">Kijelentkezés</string>
+    <string name="profile_logout_message">Biztosan ki szeretnél jelentkezni?</string>
+    <string name="profile_cancel">Mégse</string>
+    <string name="profile_username_hint">Felhasználónév</string>
+    <string name="profile_pick_image">Kép kiválasztása</string>
+    <string name="profile_save">Mentés</string>
+    <string name="profile_image_read_failed">Nem sikerült beolvasni a képet</string>
+</resources>

@@ -7,6 +7,14 @@
     <string name="title_profile">Profil</string>
     <string name="title_add_habit">Új szokás</string>
     <string name="title_create_schedule">Új ütemezés</string>
+    <string name="title_schedule_details">Ütemezés részletei</string>
+    <string name="title_edit_schedule">Ütemezés szerkesztése</string>
+    <string name="title_edit_profile">Profil szerkesztése</string>
+
+    <!-- Ütemezés státusza -->
+    <string name="status_planned">Tervezett</string>
+    <string name="status_completed">Teljesítve</string>
+    <string name="status_skipped">Kihagyva</string>
 
     <!-- Bejelentkezés -->
     <string name="login_heading">Bejelentkezés</string>
@@ -28,7 +36,6 @@
     <string name="home_empty">Mára nincs ütemezett szokásod.\nVegyél fel egyet a + gombbal!</string>
     <string name="unknown_habit">Ismeretlen szokás</string>
     <string name="schedule_time_unknown">Nincs időpont</string>
-    <string name="schedule_time_range">%1$s – %2$s</string>
     <string name="schedule_time_category">%1$s · %2$s</string>
 
     <!-- Új szokás -->
@@ -58,10 +65,6 @@
     <string name="no_habits_yet">Még nincs szokásod, előbb vegyél fel egyet!</string>
 
     <!-- Profil -->
-    <string name="profile_heading">Profil</string>
-    <string name="profile_name">Név: %1$s</string>
-    <string name="profile_email">Email: %1$s</string>
-    <string name="profile_id">Azonosító: %1$d</string>
     <string name="profile_guest">Vendég</string>
     <string name="btn_back_home">Vissza a főoldalra</string>
 

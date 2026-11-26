@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Menü -->
+    <string name="details_menu_edit">Szerkesztés</string>
+    <string name="details_menu_delete">Törlés</string>
+
+    <!-- Információs sorok -->
+    <string name="details_label_duration">Időtartam</string>
+    <string name="details_label_repeat">Ismétlődés</string>
+    <string name="details_label_partners">Partnerek</string>
+    <string name="details_label_description">Leírás</string>
+    <string name="details_label_goal">Cél</string>
+    <string name="details_duration_value">%1$d perc</string>
+    <string name="details_repeat_once">Egyszeri</string>
+    <string name="details_repeat_recurring">Ismétlődő</string>
+    <string name="details_percent">%1$d%%</string>
+
+    <!-- Jegyzet -->
+    <string name="details_notes_title">Jegyzet</string>
+    <string name="details_notes_empty">Nincs jegyzet</string>
+    <string name="details_btn_edit_notes">Jegyzet szerkesztése</string>
+    <string name="details_btn_save_notes">Mentés</string>
+    <string name="details_btn_cancel_notes">Mégse</string>
+    <string name="details_hint_notes">Jegyzet</string>
+
+    <!-- Haladás -->
+    <string name="details_btn_add_progress">Haladás rögzítése</string>
+    <string name="details_recent_activity">Legutóbbi aktivitás</string>
+    <string name="details_no_progress">Még nincs rögzített haladás</string>
+    <string name="details_progress_minutes">%1$d perc</string>
+    <string name="details_progress_done">Teljesítve</string>
+    <string name="details_progress_not_done">Nem teljesítve</string>
+
+    <!-- Haladás dialógus -->
+    <string name="details_dialog_progress_title">Haladás rögzítése</string>
+    <string name="details_hint_logged_minutes">Eltöltött idő (perc)</string>
+    <string name="details_hint_progress_notes">Megjegyzés (nem kötelező)</string>
+    <string name="details_cb_completed">Teljesítve</string>
+    <string name="details_dialog_save">Mentés</string>
+    <string name="details_dialog_cancel">Mégse</string>
+    <string name="details_minutes_out_of_range">Az idő 0 és 1440 perc között legyen</string>
+
+    <!-- Törlés -->
+    <string name="details_delete_title">Ütemezés törlése</string>
+    <string name="details_delete_message">Biztosan törlöd ezt az ütemezést? A művelet nem vonható vissza.</string>
+    <string name="details_delete_confirm">Törlés</string>
+    <string name="details_delete_cancel">Mégse</string>
+    <string name="details_deleted">Ütemezés törölve</string>
+
+</resources>

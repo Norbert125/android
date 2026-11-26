@@ -1,0 +1,19 @@
+{
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(emulator *)",
+      "Bash(*/emulator *)",
+      "Bash(*avdmanager*)",
+      "Bash(adb *)",
+      "Bash(*/adb *)",
+      "Bash(*installDebug*)",
+      "Bash(*installRelease*)",
+      "Bash(*connectedAndroidTest*)",
+      "Bash(*connectedDebugAndroidTest*)",
+      "Bash(*connectedCheck*)"
+    ]
+  }
+}

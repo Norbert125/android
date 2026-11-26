@@ -9,15 +9,18 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.progr3ssapp.R
 import com.example.progr3ssapp.databinding.FragmentCreateScheduleBinding
 import com.example.progr3ssapp.repository.HabitRepository
 import com.example.progr3ssapp.repository.ScheduleRepository
+import com.example.progr3ssapp.ui.habit.AddHabitFragment
 import com.example.progr3ssapp.ui.navigateSafely
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -91,18 +94,42 @@ class CreateScheduleFragment : Fragment() {
             childFragmentManager.findFragmentByTag(TAG_TIME_PICKER) as? MaterialTimePicker
         restoredTimePicker?.let(::listenToTimePicker)
 
+        binding.btnNewHabit.setOnClickListener {
+            navigateSafely(R.id.action_createScheduleFragment_to_addHabitFragment)
+        }
+        binding.btnCancel.setOnClickListener { findNavController().navigateUp() }
+
         binding.btnSaveSchedule.setOnClickListener {
             viewModel.createSchedule(
                 durationText = binding.etDuration.text?.toString().orEmpty(),
                 repeatDaysText = binding.etRepeatDays.text?.toString().orEmpty(),
-                notes = binding.etNotes.text?.toString().orEmpty()
+                notes = binding.etNotes.text?.toString().orEmpty(),
+                selectedDays = selectedDays(),
+                weeksText = binding.etWeeks.text?.toString().orEmpty()
             )
         }
 
         setupObservers()
     }
 
+    /** A bejelölt napok chipjeinek tag-je (backend napszám: H-Szo 1-6, vasárnap 0). */
+    private fun selectedDays(): List<Int> =
+        binding.cgDays.checkedChipIds.mapNotNull { id ->
+            binding.cgDays.findViewById<Chip>(id)?.tag?.toString()?.toIntOrNull()
+        }
+
     private fun setupObservers() {
+        // Az AddHabit képernyő ezen keresztül adja vissza az új szokás azonosítóját
+        findNavController().currentBackStackEntry?.savedStateHandle
+            ?.getLiveData<Long>(AddHabitFragment.NEW_HABIT_ID_KEY)
+            ?.observe(viewLifecycleOwner) { habitId ->
+                if (habitId != null) {
+                    findNavController().currentBackStackEntry?.savedStateHandle
+                        ?.remove<Long>(AddHabitFragment.NEW_HABIT_ID_KEY)
+                    viewModel.reloadHabits(habitId)
+                }
+            }
+
         viewModel.habits.observe(viewLifecycleOwner) { habits ->
             binding.actvHabit.setSimpleItems(habits.map { it.name }.toTypedArray())
             binding.actvHabit.setOnItemClickListener { _, _, position, _ ->
@@ -115,10 +142,14 @@ class CreateScheduleFragment : Fragment() {
 
         viewModel.repeatOption.observe(viewLifecycleOwner) { option ->
             binding.actvRepeat.setText(getString(option.label), false)
-            // Egyszerinél dátum kell, ismétlődőnél a napok száma (az mindig a mai naptól indul)
-            val isOnce = option.pattern == null
+            // Egyszerinél dátum kell, ismétlődőnél a napok száma (az mindig a mai naptól indul),
+            // egyéni napoknál a hét napjai és a hetek száma
+            val isOnce = option == RepeatOption.ONCE
+            val isCustomDays = option == RepeatOption.CUSTOM_DAYS
             binding.tilDate.isVisible = isOnce
-            binding.tilRepeatDays.isVisible = !isOnce
+            binding.tilRepeatDays.isVisible = !isOnce && !isCustomDays
+            binding.cgDays.isVisible = isCustomDays
+            binding.tilWeeks.isVisible = isCustomDays
         }
 
         viewModel.date.observe(viewLifecycleOwner) { date ->
@@ -133,8 +164,10 @@ class CreateScheduleFragment : Fragment() {
             // Töltés közben minden le van tiltva, így nem lehet kétszer elküldeni
             listOf(
                 binding.tilHabit, binding.tilRepeat, binding.tilDate, binding.tilTime,
-                binding.tilDuration, binding.tilRepeatDays, binding.tilNotes
+                binding.tilDuration, binding.tilRepeatDays, binding.tilWeeks, binding.tilNotes
             ).forEach { it.isEnabled = !isLoading }
+            binding.btnNewHabit.isEnabled = !isLoading
+            for (i in 0 until binding.cgDays.childCount) binding.cgDays.getChildAt(i).isEnabled = !isLoading
             binding.btnSaveSchedule.isEnabled = !isLoading
             binding.btnSaveSchedule.text =
                 if (isLoading) null else getString(R.string.btn_save_schedule)

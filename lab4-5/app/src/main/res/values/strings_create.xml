@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_btn_new_habit">Új szokás létrehozása</string>
+    <string name="create_btn_cancel">Mégse</string>
+    <string name="create_repeat_custom_days">Egyéni napok</string>
+    <string name="create_hint_weeks">Hány hétre előre</string>
+    <string name="create_default_weeks" translatable="false">4</string>
+    <string name="create_day_mon">H</string>
+    <string name="create_day_tue">K</string>
+    <string name="create_day_wed">Sze</string>
+    <string name="create_day_thu">Cs</string>
+    <string name="create_day_fri">P</string>
+    <string name="create_day_sat">Szo</string>
+    <string name="create_day_sun">V</string>
+</resources>

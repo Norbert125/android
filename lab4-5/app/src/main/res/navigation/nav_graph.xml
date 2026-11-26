@@ -47,6 +47,9 @@
         <action
             android:id="@+id/action_homeFragment_to_createScheduleFragment"
             app:destination="@id/createScheduleFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_scheduleDetailsFragment"
+            app:destination="@id/scheduleDetailsFragment" />
         <!-- Kijelentkezés: az egész gráfot (minden belépett képernyőt) leveszi a back stackről,
              így a Vissza gomb nem visz vissza a belépett részbe -->
         <action
@@ -87,6 +90,9 @@
             app:destination="@id/homeFragment"
             app:launchSingleTop="true"
             app:popUpTo="@id/homeFragment" />
+        <action
+            android:id="@+id/action_createScheduleFragment_to_addHabitFragment"
+            app:destination="@id/addHabitFragment" />
     </fragment>
 
     <fragment
@@ -100,5 +106,44 @@
             app:destination="@id/homeFragment"
             app:launchSingleTop="true"
             app:popUpTo="@id/homeFragment" />
+        <action
+            android:id="@+id/action_profileFragment_to_addHabitFragment"
+            app:destination="@id/addHabitFragment" />
+        <action
+            android:id="@+id/action_profileFragment_to_editProfileFragment"
+            app:destination="@id/editProfileFragment" />
+        <!-- Kijelentkezés: mint a Home-nál, a teljes back stack törlődik -->
+        <action
+            android:id="@+id/action_profileFragment_to_loginFragment"
+            app:destination="@id/loginFragment"
+            app:launchSingleTop="true"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
     </fragment>
+
+    <fragment
+        android:id="@+id/scheduleDetailsFragment"
+        android:name="com.example.progr3ssapp.ui.schedule.ScheduleDetailsFragment"
+        android:label="@string/title_schedule_details">
+        <argument
+            android:name="scheduleId"
+            app:argType="long" />
+        <action
+            android:id="@+id/action_scheduleDetailsFragment_to_editScheduleFragment"
+            app:destination="@id/editScheduleFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/editScheduleFragment"
+        android:name="com.example.progr3ssapp.ui.schedule.EditScheduleFragment"
+        android:label="@string/title_edit_schedule">
+        <argument
+            android:name="scheduleId"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="com.example.progr3ssapp.ui.profile.EditProfileFragment"
+        android:label="@string/title_edit_profile" />
 </navigation>

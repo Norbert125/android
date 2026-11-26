@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_hint_password_confirm">Jelszó megerősítése</string>
+    <string name="auth_error_password_mismatch">A jelszavak nem egyeznek</string>
+</resources>

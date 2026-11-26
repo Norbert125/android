@@ -119,3 +119,42 @@ data class CreateCustomScheduleRequest(
     val participantIds: List<Long> = emptyList(),
     val notes: String? = null
 )
+
+/** Ütemezés módosítása (PATCH /schedule/{id}); csak a megadott mezők változnak. */
+@Serializable
+data class UpdateScheduleRequest(
+    @SerialName("start_time") val startTime: LocalDateTime? = null,
+    @SerialName("end_time") val endTime: LocalDateTime? = null,
+    @SerialName("duration_minutes") val durationMinutes: Int? = null,
+    val status: String? = null,
+    val participantIds: List<Long>? = null,
+    val notes: String? = null
+)
+
+/** Heti napokra ismétlődő ütemezés (POST /schedule/recurring/weekdays). */
+@Serializable
+data class CreateWeekdayScheduleRequest(
+    val habitId: Long,
+    @SerialName("start_time") val startTime: LocalDateTime,
+    @SerialName("duration_minutes") val durationMinutes: Int? = null,
+    val daysOfWeek: List<Int>,
+    val numberOfWeeks: Int,
+    val notes: String? = null
+)
+
+/** Haladás rögzítése egy ütemezett alkalomhoz (POST /progress). */
+@Serializable
+data class CreateProgressRequest(
+    val scheduleId: Long,
+    val date: String, // YYYY-MM-DD
+    @SerialName("logged_time") val loggedTime: Int? = null,
+    val notes: String? = null,
+    @SerialName("is_completed") val isCompleted: Boolean? = null
+)
+
+/** Az ütemezés státuszának értékei, ahogy a backend várja. */
+object ScheduleStatus {
+    const val PLANNED = "Planned"
+    const val COMPLETED = "Completed"
+    const val SKIPPED = "Skipped"
+}
