@@ -9,6 +9,23 @@ REST backend (`../lab1/Progress---habit-tracker`). UI text and code comments are
 `app/docs/project_specification.pdf` (slides: `app/docs/Progr3ss.pptx.pdf`); design decisions:
 `docs/superpowers/specs/2026-11-26-progr3ss-spec-completion-design.md`.
 
+### Demo account (local backend only)
+
+| Field | Value |
+|-------|-------|
+| Email | `claude.test@example.com` |
+| Password | `Teszt12345` |
+| Username | `claude_test` |
+
+- It is the only user in the local Docker Postgres. It starts empty (no habits, schedules or avatar), so a demo can
+  show the whole flow: log in → add habit → schedule it → open details → log progress → edit → profile/avatar.
+- Start the backend before the demo, in this order:
+  `docker start progress---habit-tracker-db-1 progress---habit-tracker-redis-1 progress---habit-tracker-backend-1`.
+  Stop them afterwards with `docker stop` and the same names.
+- The phone must reach the laptop: `BASE_URL` in `network/RetrofitClient.kt` has to be the laptop's current LAN IP,
+  port 8080.
+- This password only exists in this local test database. Never reuse it for a real account.
+
 ## 2. Code map
 
 Root: `app/src/main/java/com/example/progr3ssapp/` (below shown as `.../`).
