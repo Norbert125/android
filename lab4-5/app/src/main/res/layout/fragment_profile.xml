@@ -31,7 +31,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="12dp"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            tools:text="claude_test" />
+            tools:text="testUser" />
 
         <TextView
             android:id="@+id/tvEmail"
@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="claude.test@example.com" />
+            tools:text="test@example.com" />
 
         <Button
             android:id="@+id/btnEditProfile"

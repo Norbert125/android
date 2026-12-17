@@ -4,7 +4,7 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import android.util.Base64
 import com.example.progr3ssapp.R
 import com.google.android.material.color.MaterialColors

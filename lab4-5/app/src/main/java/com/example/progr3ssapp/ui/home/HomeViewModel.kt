@@ -10,6 +10,9 @@ import com.example.progr3ssapp.repository.ScheduleRepository
 import com.example.progr3ssapp.utils.SessionManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 class HomeViewModel(
     private val repository: ScheduleRepository,
@@ -25,12 +28,21 @@ class HomeViewModel(
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> get() = _errorMessage
 
-    // day: YYYY-MM-DD
-    fun getScheduleByDay(day: String) {
+    fun getScheduleByDay(day: LocalDate) {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val response = repository.getScheduleByDay(day)
+                // A backend a date oszlopot UTC-s napként tárolja, a helyi nap viszont két UTC-s napra is eshet
+                // (pl. 00:30 helyi idő UTC+2-n az előző UTC-s napra esik): mindkettőt lekérjük, majd helyi nap szerint szűrünk
+                val zone = ZoneId.systemDefault()
+                val utcDays = setOf(
+                    day.atStartOfDay(zone).withZoneSameInstant(ZoneOffset.UTC).toLocalDate(),
+                    day.plusDays(1).atStartOfDay(zone).minusNanos(1).withZoneSameInstant(ZoneOffset.UTC).toLocalDate()
+                )
+                val response = utcDays
+                    .flatMap { repository.getScheduleByDay(it.toString()) }
+                    .distinctBy { it.id }
+                    .filter { s -> s.startTime.let { it == null || it.toLocalDate() == day } }
                 // Időrendben (a backend nem rendezi)
                 _schedules.value = response.sortedBy { it.startTime }
                 _errorMessage.value = null

@@ -40,7 +40,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="claude.test@example.com" />
+            tools:text="test@example.com" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilUsername"

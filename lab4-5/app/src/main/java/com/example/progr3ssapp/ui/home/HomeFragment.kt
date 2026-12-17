@@ -89,9 +89,9 @@ class HomeFragment : Fragment() {
             navigateSafely(R.id.action_homeFragment_to_addHabitFragment)
         }
 
-        // A mai ütemezések (YYYY-MM-DD). Minden megjelenéskor újratölt, így egy új
+        // A mai ütemezések. Minden megjelenéskor újratölt, így egy új
         // szokás/ütemezés felvétele után visszatérve már a friss lista látszik.
-        viewModel.getScheduleByDay(LocalDate.now().toString())
+        viewModel.getScheduleByDay(LocalDate.now())
     }
 
     private fun setupMenu() {
